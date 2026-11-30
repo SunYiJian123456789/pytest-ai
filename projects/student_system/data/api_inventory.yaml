@@ -18,6 +18,16 @@ allowed_unexpected:
 # 它们与同路径的 POST/PUT 共用 path，覆盖率按 method+path 区分。
 
 endpoints:
+  # 第二轮补齐：真实存在但接口文档/Postman 未登记的接口（实测确认）
+  - {method: GET, path: /api/attendance-appeals, group: 考勤申诉, name: 列表-文档遗漏, covered_by: []}
+  - {method: GET, path: /api/duties, group: 值日表, name: 列表-文档遗漏, covered_by: []}
+  - {method: GET, path: /api/enrollment-changes, group: 学籍异动, name: 列表-文档遗漏, covered_by: []}
+  - {method: GET, path: /api/exams, group: 考试管理, name: 列表-文档遗漏, covered_by: []}
+  - {method: GET, path: /api/growth-report/share/token, group: 成长报告, name: 分享token-文档遗漏, covered_by: []}
+  - {method: GET, path: /api/leave-requests, group: 请假管理, name: 列表-文档遗漏, covered_by: []}
+  - {method: GET, path: /api/notifications, group: 站内通知, name: 列表-文档遗漏, covered_by: []}
+  - {method: GET, path: /api/specialties, group: 特长管理, name: 列表-文档遗漏, covered_by: []}
+  - {method: GET, path: /api/teacher-scope, group: 教师任课, name: 列表-文档遗漏, covered_by: []}
 
   - method: GET
     path: /api/students
@@ -384,7 +394,7 @@ endpoints:
     name: POST submit
     covered_by: []
   - method: PUT
-    path: /api/homeworks/submissions/{submissionId}/grade
+    path: /api/homeworks/submissions/{id}/grade
     group: 作业管理
     name: PUT grade
     covered_by: []

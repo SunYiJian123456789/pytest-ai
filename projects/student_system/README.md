@@ -20,13 +20,14 @@
 
 - `config.py`：`SMS_` 前缀、鉴权 `AuthSpec`、三角色账号映射、`HEALTH_PATH=/actuator/health`；
 - 根 `.env` / `.env.example`：`SMS_API_BASE_URL` 等，账号密码不写进代码；
-- `data/api_inventory.yaml`：139 条接口清单（覆盖率的唯一基准）；
+- `data/api_inventory.yaml`：148 条接口清单（覆盖率的唯一基准，含两轮实测补登记的接口）；
 - `data/api_cases.yaml`：数据驱动集（分页边界、非法 ID、权限矩阵、登录负向、必填校验）；
 - `data/contracts.yaml`：6 条 GET 接口 JSON Schema，CI 有破坏性变更门禁；
 - `data/scenarios.yaml`：线性正向场景（登录后首页数据链路）；
-- 文档包原件在 `D:/student/output/_unpacked/`（接口文档、配置指南、Postman 集合）。
+- `data/openapi.json`：从 Postman 集合整理的 OpenAPI 文档；
+- 文档包原件在 `D:/student/output/学生管理系统文档包.zip`（接口文档、配置指南、Postman 集合）。
 
-## 用例结构（80 条，全绿）
+## 用例结构（118 passed + 1 skipped，全绿）
 
 | 文件 | 覆盖 |
 | --- | --- |
@@ -39,6 +40,14 @@
 | `test_07_teaching.py` | 教学业务只读面 13 个接口 |
 | `test_08_stats.py` | 统计报表、学生本人数据、教师看板 |
 | `test_09_negative.py` | 分页边界、非法 ID、必填字段校验 |
+| `test_10_users.py` | 用户 CRUD、状态切换、密码重置（弱密码拒绝） |
+| `test_11_academic.py` | 学生/课程/考试/成绩 CRUD、导出、引用检查 |
+| `test_12_workflow.py` | 请假/申诉审批链路、审批时间线、成长报告分享 |
+| `test_13_homework.py` | 作业全链路（教师建→学生交→批改→催交→删） |
+| `test_14_notifications.py` | 公告/通知已读、待办中心、认证辅助 |
+| `test_15_config.py` | 字典/值周/特长/奖惩/菜单/作息/学籍异动 |
+| `test_16_misc.py` | 导出/文件、系统备份/日志清理、任课、课程表、档案 |
+| `test_17_remaining.py` | 考勤/课程/公告更新、单条已读、文件 inline |
 
 ## 运行
 
@@ -58,8 +67,9 @@ python -m pytest -o testpaths=projects/student_system/testcases -n 4
 
 ## 已知边界
 
-- **未触达接口多**：139 条清单中当前覆盖 47 条，缺口集中在低频管理接口
-  （用户/菜单/字典/导入导出/文件上传等）。覆盖率表会列出未触达清单，按优先级补用例即可。
+- **覆盖现状**：148 条清单中有效覆盖 141 条（95.3%）、触达 147 条（99.3%）；
+  剩 1 条站内通知单条已读依赖通知数据（催交后仍无通知时跳过），6 条仅错误态触达
+  （负向用例专属 + demo 文件不存在），覆盖率表会列出明细。
 - **403 封装**：全局异常处理器把 403 包成 HTTP 200 + body.code=403，
   权限断言必须用 `expect_code`，不能用 `expect_http`。
 - **注册不返回 token**：`POST /api/auth/register` 返回 `data=null`，需再登录拿 token。
