@@ -1,0 +1,141 @@
+# student_system 响应契约：服务方与消费方共用（结构来自 8083 测试实例真实响应）
+#
+# 消费方：test_03_contract.py 按契约名校验真实响应。
+# 提供方：CI 用 HEAD^1 基线做破坏性变更检查（删字段/改类型/加必填直接失败）。
+version: 1
+project: student_system
+contracts:
+  auth_me:
+    method: GET
+    path: /api/auth/me
+    token: admin
+    response:
+      type: object
+      required: [code, message, data]
+      properties:
+        code: {type: integer, const: 200}
+        message: {type: string}
+        data:
+          type: object
+          required: [username, realName, role]
+          properties:
+            username: {type: string}
+            realName: {type: string}
+            role: {type: string, enum: [ADMIN, TEACHER, STUDENT]}
+            studentId: {}
+            mustChangePassword: {}
+
+  menus_my:
+    method: GET
+    path: /api/menus/my
+    token: admin
+    response:
+      type: object
+      required: [code, data]
+      properties:
+        code: {type: integer, const: 200}
+        data:
+          type: array
+          minItems: 1
+          items: {type: string}
+
+  users_page:
+    method: GET
+    path: /api/users?pageNum=1&pageSize=2
+    token: admin
+    response:
+      type: object
+      required: [code, data]
+      properties:
+        code: {type: integer, const: 200}
+        data:
+          type: object
+          required: [records, total, size, current, pages]
+          properties:
+            records:
+              type: array
+              items:
+                type: object
+                required: [id, username, role]
+                properties:
+                  id: {type: integer}
+                  username: {type: string}
+                  role: {type: string, enum: [ADMIN, TEACHER, STUDENT]}
+                  password: {}
+            total: {type: integer}
+            size: {type: integer}
+            current: {type: integer}
+            pages: {type: integer}
+
+  students_page:
+    method: GET
+    path: /api/students?pageNum=1&pageSize=2
+    token: admin
+    response:
+      type: object
+      required: [code, data]
+      properties:
+        code: {type: integer, const: 200}
+        data:
+          type: object
+          required: [records, total]
+          properties:
+            records:
+              type: array
+              items:
+                type: object
+                required: [id, studentNo, name, status]
+                properties:
+                  id: {type: integer}
+                  studentNo: {type: string}
+                  name: {type: string}
+                  gender: {}
+                  classId: {}
+                  status: {type: string}
+            total: {type: integer}
+
+  courses_page:
+    method: GET
+    path: /api/courses?pageNum=1&pageSize=2
+    token: admin
+    response:
+      type: object
+      required: [code, data]
+      properties:
+        code: {type: integer, const: 200}
+        data:
+          type: object
+          required: [records, total]
+          properties:
+            records:
+              type: array
+              items:
+                type: object
+                required: [id, courseNo, courseName]
+                properties:
+                  id: {type: integer}
+                  courseNo: {type: string}
+                  courseName: {type: string}
+                  credit: {}
+                  hours: {}
+            total: {type: integer}
+
+  stats_overview:
+    method: GET
+    path: /api/stats/overview
+    token: admin
+    response:
+      type: object
+      required: [code, data]
+      properties:
+        code: {type: integer, const: 200}
+        data:
+          type: object
+          required: [studentCount, classCount, courseCount]
+          properties:
+            studentCount: {type: integer}
+            classCount: {type: integer}
+            courseCount: {type: integer}
+            attendanceCount: {}
+            avgScore: {}
+            gradeCount: {}

@@ -1,0 +1,725 @@
+# student_system 接口清单 —— 覆盖率基准（从 Postman 集合 130 请求生成）
+#
+# 覆盖率由运行期真实请求统计（framework.coverage），本文件只是基准。
+# 路径动态段用 {id}，与 framework.coverage.normalize_path 一致。
+#
+version: 1
+
+# 已知清单外请求：
+# - 健康端点 Actuator（体检用，不在业务接口文档内）
+# - 负向用例故意打的非数字 ID（归一化后不是 {id}）
+allowed_unexpected:
+  - GET /actuator/health
+  - GET /api/students/-1
+  - GET /api/students/abc
+  - GET /api/health
+
+# 补充：接口文档与 Postman 遗漏、但服务实际存在的列表查询接口（真实探测确认）
+# 它们与同路径的 POST/PUT 共用 path，覆盖率按 method+path 区分。
+
+endpoints:
+
+  - method: GET
+    path: /api/students
+    group: 学生管理
+    name: GET 列表（文档遗漏，实测存在）
+    covered_by: []
+
+  - method: GET
+    path: /api/classes
+    group: 班级管理
+    name: GET 列表（文档遗漏，实测存在）
+    covered_by: []
+
+  - method: GET
+    path: /api/courses
+    group: 课程管理
+    name: GET 列表（文档遗漏，实测存在）
+    covered_by: []
+
+  - method: GET
+    path: /api/grades
+    group: 成绩管理
+    name: GET 列表（文档遗漏，实测存在）
+    covered_by: []
+
+  - method: GET
+    path: /api/attendances
+    group: 考勤管理
+    name: GET 列表（文档遗漏，实测存在）
+    covered_by: []
+
+  - method: GET
+    path: /api/homeworks
+    group: 作业管理
+    name: GET 列表（文档遗漏，实测存在）
+    covered_by: []
+
+  - method: GET
+    path: /api/notices
+    group: 公告管理
+    name: GET 列表（文档遗漏，实测存在）
+    covered_by: []
+
+  - method: GET
+    path: /api/awards
+    group: 综评/奖惩
+    name: GET 列表（文档遗漏，实测存在）
+    covered_by: []
+
+  - method: GET
+    path: /api/timetable
+    group: 课程表
+    name: GET 列表（文档遗漏，实测存在）
+    covered_by: []
+
+  - method: GET
+    path: /api/approvals/timeline
+    group: 审批流水
+    name: GET timeline
+    covered_by: []
+  - method: GET
+    path: /api/attendance-appeals/my
+    group: 考勤申诉
+    name: GET my
+    covered_by: []
+  - method: POST
+    path: /api/attendance-appeals
+    group: 考勤申诉
+    name: POST apply
+    covered_by: []
+  - method: POST
+    path: /api/attendance-appeals/{id}/approve
+    group: 考勤申诉
+    name: POST approve
+    covered_by: []
+  - method: POST
+    path: /api/attendances
+    group: 考勤管理
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/attendances
+    group: 考勤管理
+    name: PUT update
+    covered_by: []
+  - method: GET
+    path: /api/attendances/export
+    group: 考勤管理
+    name: GET export
+    covered_by: []
+  - method: DELETE
+    path: /api/attendances/{id}
+    group: 考勤管理
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/attendances/import/template
+    group: 考勤管理
+    name: GET importTemplate
+    covered_by: []
+  - method: GET
+    path: /api/auth/captcha
+    group: 认证与账号
+    name: GET captcha
+    covered_by: []
+  - method: POST
+    path: /api/auth/register
+    group: 认证与账号
+    name: POST register
+    covered_by: []
+  - method: POST
+    path: /api/auth/login
+    group: 认证与账号
+    name: POST login
+    covered_by: []
+  - method: POST
+    path: /api/auth/refresh
+    group: 认证与账号
+    name: POST refresh
+    covered_by: []
+  - method: POST
+    path: /api/auth/logout
+    group: 认证与账号
+    name: POST logout
+    covered_by: []
+  - method: GET
+    path: /api/auth/me
+    group: 认证与账号
+    name: GET me
+    covered_by: []
+  - method: DELETE
+    path: /api/auth/avatar
+    group: 认证与账号
+    name: DELETE clearAvatar
+    covered_by: []
+  - method: POST
+    path: /api/auth/password
+    group: 认证与账号
+    name: POST changePassword
+    covered_by: []
+  - method: GET
+    path: /api/classes/{id}
+    group: 班级管理
+    name: GET detail
+    covered_by: []
+  - method: POST
+    path: /api/classes
+    group: 班级管理
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/classes
+    group: 班级管理
+    name: PUT update
+    covered_by: []
+  - method: GET
+    path: /api/classes/{id}/references
+    group: 班级管理
+    name: GET references
+    covered_by: []
+  - method: DELETE
+    path: /api/classes/{id}
+    group: 班级管理
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/courses/import/template
+    group: 课程管理
+    name: GET importTemplate
+    covered_by: []
+  - method: GET
+    path: /api/courses/{id}
+    group: 课程管理
+    name: GET detail
+    covered_by: []
+  - method: POST
+    path: /api/courses
+    group: 课程管理
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/courses
+    group: 课程管理
+    name: PUT update
+    covered_by: []
+  - method: GET
+    path: /api/courses/{id}/references
+    group: 课程管理
+    name: GET references
+    covered_by: []
+  - method: DELETE
+    path: /api/courses/{id}
+    group: 课程管理
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/dashboard/teacher
+    group: 角色首页
+    name: GET teacher
+    covered_by: []
+  - method: GET
+    path: /api/system/database/backup
+    group: 数据库维护
+    name: GET backup
+    covered_by: []
+  - method: GET
+    path: /api/dicts/options
+    group: 数据字典
+    name: GET options
+    covered_by: []
+  - method: GET
+    path: /api/dicts
+    group: 数据字典
+    name: GET list
+    covered_by: []
+  - method: POST
+    path: /api/dicts
+    group: 数据字典
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/dicts
+    group: 数据字典
+    name: PUT update
+    covered_by: []
+  - method: DELETE
+    path: /api/dicts/{id}
+    group: 数据字典
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/duties/today
+    group: 值日表
+    name: GET today
+    covered_by: []
+  - method: POST
+    path: /api/duties
+    group: 值日表
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/duties
+    group: 值日表
+    name: PUT update
+    covered_by: []
+  - method: GET
+    path: /api/duties/import/template
+    group: 值日表
+    name: GET importTemplate
+    covered_by: []
+  - method: DELETE
+    path: /api/duties/{id}
+    group: 值日表
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/enrollment-changes/my
+    group: 学籍异动
+    name: GET my
+    covered_by: []
+  - method: POST
+    path: /api/enrollment-changes
+    group: 学籍异动
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/enrollment-changes
+    group: 学籍异动
+    name: PUT update
+    covered_by: []
+  - method: DELETE
+    path: /api/enrollment-changes/{id}
+    group: 学籍异动
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/exams/all
+    group: 考试管理
+    name: GET all
+    covered_by: []
+  - method: POST
+    path: /api/exams
+    group: 考试管理
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/exams
+    group: 考试管理
+    name: PUT update
+    covered_by: []
+  - method: DELETE
+    path: /api/exams/{id}
+    group: 考试管理
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/files/inline/demo
+    group: 文件管理
+    name: GET inline
+    covered_by: []
+  - method: GET
+    path: /api/files/demo
+    group: 文件管理
+    name: GET download
+    covered_by: []
+  - method: POST
+    path: /api/grades
+    group: 成绩管理
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/grades
+    group: 成绩管理
+    name: PUT update
+    covered_by: []
+  - method: GET
+    path: /api/grades/export
+    group: 成绩管理
+    name: GET export
+    covered_by: []
+  - method: DELETE
+    path: /api/grades/{id}
+    group: 成绩管理
+    name: DELETE delete
+    covered_by: []
+  - method: POST
+    path: /api/grades/grid
+    group: 成绩管理
+    name: POST saveGrid
+    covered_by: []
+  - method: GET
+    path: /api/grades/import/template
+    group: 成绩管理
+    name: GET importTemplate
+    covered_by: []
+  - method: GET
+    path: /api/growth-report/shared
+    group: 成长报告
+    name: GET shared
+    covered_by: []
+  - method: POST
+    path: /api/homeworks
+    group: 作业管理
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/homeworks
+    group: 作业管理
+    name: PUT update
+    covered_by: []
+  - method: DELETE
+    path: /api/homeworks/{id}
+    group: 作业管理
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/homeworks/{id}/submissions
+    group: 作业管理
+    name: GET submissions
+    covered_by: []
+  - method: POST
+    path: /api/homeworks/{id}/submit
+    group: 作业管理
+    name: POST submit
+    covered_by: []
+  - method: PUT
+    path: /api/homeworks/submissions/{submissionId}/grade
+    group: 作业管理
+    name: PUT grade
+    covered_by: []
+  - method: PUT
+    path: /api/homeworks/submissions/batch-grade
+    group: 作业管理
+    name: PUT batchGrade
+    covered_by: []
+  - method: POST
+    path: /api/homeworks/{id}/remind
+    group: 作业管理
+    name: POST remind
+    covered_by: []
+  - method: GET
+    path: /api/homeworks/my/submissions
+    group: 作业管理
+    name: GET mySubmissions
+    covered_by: []
+  - method: GET
+    path: /api/homeworks/my/stats
+    group: 作业管理
+    name: GET myStats
+    covered_by: []
+  - method: GET
+    path: /api/leave-requests/my
+    group: 请假管理
+    name: GET my
+    covered_by: []
+  - method: POST
+    path: /api/leave-requests
+    group: 请假管理
+    name: POST apply
+    covered_by: []
+  - method: POST
+    path: /api/leave-requests/{id}/approve
+    group: 请假管理
+    name: POST approve
+    covered_by: []
+  - method: GET
+    path: /api/menus/my
+    group: 菜单管理
+    name: GET myMenus
+    covered_by: []
+  - method: GET
+    path: /api/menus/groups
+    group: 菜单管理
+    name: GET groups
+    covered_by: []
+  - method: GET
+    path: /api/menus/options
+    group: 菜单管理
+    name: GET options
+    covered_by: []
+  - method: GET
+    path: /api/menus/config
+    group: 菜单管理
+    name: GET config
+    covered_by: []
+  - method: PUT
+    path: /api/menus/config
+    group: 菜单管理
+    name: PUT save
+    covered_by: []
+  - method: GET
+    path: /api/my/todo-center
+    group: 我的待办中心
+    name: GET todoCenter
+    covered_by: []
+  - method: POST
+    path: /api/notices
+    group: 公告管理
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/notices
+    group: 公告管理
+    name: PUT update
+    covered_by: []
+  - method: POST
+    path: /api/notices/{id}/publish
+    group: 公告管理
+    name: POST publish
+    covered_by: []
+  - method: DELETE
+    path: /api/notices/{id}
+    group: 公告管理
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/notices/unread-count
+    group: 公告管理
+    name: GET unreadCount
+    covered_by: []
+  - method: POST
+    path: /api/notices/{id}/read
+    group: 公告管理
+    name: POST read
+    covered_by: []
+  - method: POST
+    path: /api/notices/read-all
+    group: 公告管理
+    name: POST readAll
+    covered_by: []
+  - method: GET
+    path: /api/notifications/summary
+    group: 消息通知
+    name: GET summary
+    covered_by: []
+  - method: POST
+    path: /api/notifications/{id}/read
+    group: 消息通知
+    name: POST read
+    covered_by: []
+  - method: POST
+    path: /api/notifications/read-all
+    group: 消息通知
+    name: POST readAll
+    covered_by: []
+  - method: DELETE
+    path: /api/operation-logs/cleanup
+    group: 操作日志
+    name: DELETE cleanup
+    covered_by: []
+  - method: GET
+    path: /api/school-schedule
+    group: 作息时间
+    name: GET list
+    covered_by: []
+  - method: PUT
+    path: /api/school-schedule
+    group: 作息时间
+    name: PUT save
+    covered_by: []
+  - method: POST
+    path: /api/school-schedule/reset
+    group: 作息时间
+    name: POST reset
+    covered_by: []
+  - method: GET
+    path: /api/specialties/import/template
+    group: 特长管理
+    name: GET importTemplate
+    covered_by: []
+  - method: POST
+    path: /api/specialties
+    group: 特长管理
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/specialties
+    group: 特长管理
+    name: PUT update
+    covered_by: []
+  - method: DELETE
+    path: /api/specialties/{id}
+    group: 特长管理
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/stats/overview
+    group: 统计报表
+    name: GET overview
+    covered_by: []
+  - method: GET
+    path: /api/stats/gender
+    group: 统计报表
+    name: GET gender
+    covered_by: []
+  - method: GET
+    path: /api/stats/score-distribution
+    group: 统计报表
+    name: GET scoreDistribution
+    covered_by: []
+  - method: GET
+    path: /api/stats/attendance
+    group: 统计报表
+    name: GET attendance
+    covered_by: []
+  - method: GET
+    path: /api/stats/class-comparison
+    group: 统计报表
+    name: GET classComparison
+    covered_by: []
+  - method: GET
+    path: /api/stats/semester-trend
+    group: 统计报表
+    name: GET semesterTrend
+    covered_by: []
+  - method: GET
+    path: /api/stats/pass-rate
+    group: 统计报表
+    name: GET passRate
+    covered_by: []
+  - method: GET
+    path: /api/stats/report/export
+    group: 统计报表
+    name: GET exportReport
+    covered_by: []
+  - method: GET
+    path: /api/awards/my
+    group: 综评/奖惩
+    name: GET my
+    covered_by: []
+  - method: POST
+    path: /api/awards/evaluate
+    group: 综评/奖惩
+    name: POST evaluate
+    covered_by: []
+  - method: POST
+    path: /api/awards
+    group: 综评/奖惩
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/awards
+    group: 综评/奖惩
+    name: PUT update
+    covered_by: []
+  - method: DELETE
+    path: /api/awards/{id}
+    group: 综评/奖惩
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/awards/export
+    group: 综评/奖惩
+    name: GET export
+    covered_by: []
+  - method: GET
+    path: /api/students/{id}
+    group: 学生管理
+    name: GET detail
+    covered_by: []
+  - method: POST
+    path: /api/students
+    group: 学生管理
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/students
+    group: 学生管理
+    name: PUT update
+    covered_by: []
+  - method: GET
+    path: /api/students/{id}/references
+    group: 学生管理
+    name: GET references
+    covered_by: []
+  - method: DELETE
+    path: /api/students/{id}
+    group: 学生管理
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/students/export
+    group: 学生管理
+    name: GET export
+    covered_by: []
+  - method: GET
+    path: /api/students/import/template
+    group: 学生管理
+    name: GET importTemplate
+    covered_by: []
+  - method: PUT
+    path: /api/profile/student
+    group: 学生档案
+    name: PUT update
+    covered_by: []
+  - method: GET
+    path: /api/teacher-scope/teachers
+    group: 教师任教范围
+    name: GET teachers
+    covered_by: []
+  - method: POST
+    path: /api/teacher-scope
+    group: 教师任教范围
+    name: POST create
+    covered_by: []
+  - method: DELETE
+    path: /api/teacher-scope/{id}
+    group: 教师任教范围
+    name: DELETE delete
+    covered_by: []
+  - method: POST
+    path: /api/timetable
+    group: 课程表
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/timetable
+    group: 课程表
+    name: PUT update
+    covered_by: []
+  - method: GET
+    path: /api/timetable/import/template
+    group: 课程表
+    name: GET importTemplate
+    covered_by: []
+  - method: DELETE
+    path: /api/timetable/{id}
+    group: 课程表
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/users
+    group: 用户管理
+    name: GET list
+    covered_by: []
+  - method: POST
+    path: /api/users
+    group: 用户管理
+    name: POST create
+    covered_by: []
+  - method: PUT
+    path: /api/users
+    group: 用户管理
+    name: PUT update
+    covered_by: []
+  - method: PUT
+    path: /api/users/{id}/status
+    group: 用户管理
+    name: PUT toggleStatus
+    covered_by: []
+  - method: PUT
+    path: /api/users/{id}/password
+    group: 用户管理
+    name: PUT resetPassword
+    covered_by: []
+  - method: DELETE
+    path: /api/users/{id}
+    group: 用户管理
+    name: DELETE delete
+    covered_by: []
+  - method: GET
+    path: /api/users/students
+    group: 用户管理
+    name: GET unusedStudentAccounts
+    covered_by: []

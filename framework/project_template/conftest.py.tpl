@@ -17,14 +17,15 @@ from pathlib import Path
 import pytest
 
 from framework import coverage, defects, hooks
-from framework.cleanup import CleanupRegistry, register_sweep
+from framework.cleanup import CleanupRegistry
 from framework.client import ApiClient, Envelope
+from framework.config import missing_required
 from framework.extract import CaseContext
 from framework.preflight import Check, Preflight, Skipped
 from framework.state import state
 from projects.{{PROJECT}}.config import (
     AUTH, AUTH_PASSWORD, AUTH_USERNAME, BASE_URL, DATA_SOURCE,
-    MODULE_LABELS, PREFLIGHT_TIMEOUT, PROJECT_LABEL, REPORT_NOTES,
+    HEALTH_PATH, MODULE_LABELS, PREFLIGHT_TIMEOUT, PROJECT_LABEL, REPORT_NOTES,
     SUCCESS_CODE, TIMEOUT,
 )
 from projects.{{PROJECT}}.helpers import uid
@@ -106,7 +107,7 @@ def _preflight_checks() -> list:
             # 诊断请求不重试、不注入 trace：服务没起时重试只会翻倍等待
             probe_client = ApiClient(BASE_URL, PREFLIGHT_TIMEOUT,
                                      retry_enabled=False, trace_enabled=False)
-            probe['result'] = probe_client.get('/api/health')
+            probe['result'] = probe_client.get(HEALTH_PATH)
         return probe['result']
 
     def service_up():
@@ -127,8 +128,8 @@ def _preflight_checks() -> list:
         if result.status == 0:
             raise AssertionError('无法连接 %s：%s' % (BASE_URL, result.message or '无响应'))
         if result.status != 200 or not result.ok:
-            raise AssertionError('GET /api/health → HTTP %s / code %s'
-                                 % (result.status, result.code))
+            raise AssertionError('GET %s → HTTP %s / code %s'
+                                 % (HEALTH_PATH, result.status, result.code))
         return 'HTTP 200 · code %s · %d ms' % (result.code, result.elapsed_ms)
 
     def service_healthy():
@@ -152,7 +153,7 @@ def _preflight_checks() -> list:
         Check('后端可达', service_reachable,
               hint='先启动被测服务，并确认 .env 的 {{PREFIX}}API_BASE_URL=%s' % BASE_URL),
         Check('服务自检', service_healthy, required=False,
-              hint='/api/health 的 status 不是 UP：检查被测服务依赖'),
+              hint='健康端点的 status 不是 UP：检查被测服务依赖'),
         Check('登录可用', login_ready,
               hint='核对 .env 的 {{PREFIX}}USERNAME / {{PREFIX}}PASSWORD'),
     ]

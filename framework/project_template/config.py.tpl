@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """{{PROJECT}} 项目配置：换系统时主要改这里。"""
 from framework.auth import AuthSpec
-from framework.config import ROOT, Settings
+from framework.config import Settings
 
 CFG = Settings('{{PREFIX}}')
 
@@ -9,6 +9,8 @@ BASE_URL = CFG.get('API_BASE_URL', '{{BASE_URL}}').rstrip('/')
 TIMEOUT = CFG.floating('API_TIMEOUT', 10.0)
 # 启动体检探活单独用短超时：服务没起时快速失败，不拖慢每条用例
 PREFLIGHT_TIMEOUT = CFG.floating('PREFLIGHT_TIMEOUT', 3.0)
+# 健康端点按系统而异：Spring Boot 用 /actuator/health，其它系统可改此值
+HEALTH_PATH = CFG.get('HEALTH_PATH', '/api/health')
 
 # 鉴权通配：模式/登录路径/字段/token 嵌套路径等全部由 <前缀>AUTH_* 环境变量决定
 # 常用模式：bearer | header | cookie | auto | none

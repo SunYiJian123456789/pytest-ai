@@ -1,0 +1,112 @@
+# student_system 静态用例数据；新增一行即新增一条参数化用例
+# 数据来源：接口文档 V1.0 + Postman 集合 + 8083 测试实例真实响应探测
+smoke_paths:
+  - path: /api/auth/me
+  - path: /api/menus/my
+  - path: /api/stats/overview
+
+# 分页边界：pageNum / pageSize 的组合（响应 data.records + total）
+pagination_cases:
+  - pageNum: 1
+    pageSize: 1
+  - pageNum: 1
+    pageSize: 10
+  - pageNum: 2
+    pageSize: 2
+  - pageNum: 9999
+    pageSize: 10
+
+# 非法 ID：详情 / 删除类接口的路径参数
+invalid_ids:
+  - id: 0
+  - id: -1
+  - id: abc
+  - id: 99999999
+
+# 角色 × 接口 × 期望：403 被封装为 HTTP 200 + body.code=403，用 expect_code 断言。
+# role 取自 conftest 的 role_tokens；anonymous 表示不带 token。
+permission_matrix:
+  - label: 匿名访问个人信息被拒
+    role: anonymous
+    method: GET
+    path: /api/auth/me
+    expect_http: 401
+    expect_code: 401
+  - label: 学生访问教师看板被拒
+    role: student
+    method: GET
+    path: /api/dashboard/teacher
+    expect_http: 200
+    expect_code: 403
+  - label: 学生访问用户管理被拒
+    role: student
+    method: GET
+    path: /api/users
+    expect_http: 200
+    expect_code: 403
+  - label: 教师访问用户管理被拒
+    role: teacher
+    method: GET
+    path: /api/users
+    expect_http: 200
+    expect_code: 403
+  - label: 管理员访问用户管理放行
+    role: admin
+    method: GET
+    path: /api/users
+    expect_http: 200
+    expect_code: 200
+  - label: 学生查看本人异动时间线放行
+    role: student
+    method: GET
+    path: /api/enrollment-changes/my
+    expect_http: 200
+    expect_code: 200
+  - label: 学生查看本人综评记录放行
+    role: student
+    method: GET
+    path: /api/awards/my
+    expect_http: 200
+    expect_code: 200
+  - label: 学生访问仅管理员可见菜单被拒
+    role: student
+    method: GET
+    path: /api/menus/options
+    expect_http: 200
+    expect_code: 403
+  - label: 匿名访问公开验证码放行
+    role: anonymous
+    method: GET
+    path: /api/auth/captcha
+    expect_http: 200
+
+# 登录负向：错误密码/不存在用户返回 401；空账号被参数校验拦为 400（实测）
+login_failures:
+  - username: admin
+    password: wrong-password
+    expect_code: 401
+  - username: nobody
+    password: 123456
+    expect_code: 401
+  - username: ''
+    password: ''
+    expect_code: 400
+
+# 数据隔离探针：学生只能看本人数据，不应返回他人记录。
+isolation_probe_paths:
+  - path: /api/grades
+  - path: /api/attendances
+  - path: /api/homeworks/my/submissions
+
+# 写接口必填校验提示（探测得到，用于负向断言 message 关键字）
+required_field_messages:
+  - path: /api/grades
+    keyword: 学生、课程和成绩不能为空
+  - path: /api/exams
+    keyword: 考试名称不能为空
+  - path: /api/attendances
+    keyword: 学生、课程、日期和状态不能为空
+  - path: /api/homeworks
+    keyword: 作业标题不能为空
+  - path: /api/notices
+    keyword: 公告标题
