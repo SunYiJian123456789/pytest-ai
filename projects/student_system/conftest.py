@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from framework import coverage, defects, hooks
+from framework.captcha import install_captcha_login
 from framework.cleanup import CleanupRegistry
 from framework.client import ApiClient, Envelope
 from framework.config import missing_required
@@ -25,38 +26,21 @@ from framework.extract import CaseContext
 from framework.preflight import Check, Preflight, Skipped
 from framework.state import state
 from projects.student_system.config import (
-    ACCOUNTS, AUTH, AUTH_USERNAME, BASE_URL, DATA_SOURCE, HEALTH_PATH,
+    ACCOUNTS, AUTH, AUTH_USERNAME, BASE_URL, CFG, DATA_SOURCE, HEALTH_PATH,
     MODULE_LABELS, PREFLIGHT_TIMEOUT, PROJECT_LABEL, REPORT_NOTES,
     SUCCESS_CODE, TIMEOUT,
 )
 from projects.student_system.helpers import uid
 
-# 8081 默认实例开启图形验证码；设置 SMS_CAPTCHA_OCR=1 时用本地 OCR 自动填
-# captchaId/captchaCode。仅测试环境使用，登录仍走框架 ApiClient.login。
-if os.getenv('SMS_CAPTCHA_OCR', '').lower() in ('1', 'true', 'yes'):
-    import base64
-
-    import requests
-
-    _CAPTCHA_OCR = __import__('ddddocr').DdddOcr(show_ad=False)
-    _ORIGINAL_LOGIN = ApiClient.login
-
-    def _login_with_captcha(self, username, password, **extra):
-        last_error = None
-        for _ in range(3):
-            payload = requests.get(BASE_URL + '/api/auth/captcha',
-                                   timeout=TIMEOUT).json()['data']
-            image = base64.b64decode(payload['image'].split(',', 1)[1])
-            # 每次重试必须同时换 id 与 code，否则旧 id + 新 code 必失败
-            extra['captchaId'] = payload['captchaId']
-            extra['captchaCode'] = _CAPTCHA_OCR.classification(image)
-            try:
-                return _ORIGINAL_LOGIN(self, username, password, **extra)
-            except AssertionError as exc:
-                last_error = exc
-        raise last_error
-
-    ApiClient.login = _login_with_captcha
+# 8081 默认实例开启图形验证码；设置 SMS_CAPTCHA_OCR=1 时用框架内核的
+# 通用补丁自动填 captchaId/captchaCode（framework.captcha）。
+# 仅测试环境使用；内核模块未开启时零副作用，不 import ddddocr。
+install_captcha_login(
+    enabled_flag=os.getenv('SMS_CAPTCHA_OCR', '').lower() in ('1', 'true', 'yes'),
+    base_url=BASE_URL,
+    timeout=TIMEOUT,
+    captcha_path=CFG.get('CAPTCHA_PATH', '/api/auth/captcha'),
+)
 
 
 def pytest_configure(config):
