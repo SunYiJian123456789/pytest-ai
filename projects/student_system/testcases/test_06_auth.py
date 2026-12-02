@@ -7,6 +7,7 @@ refresh Cookie，共享 api fixture 会带着 Cookie 让 401 用例假绿。
 import pytest
 
 from framework.assertions import assert_code, assert_ok
+from projects.student_system.config import ACCOUNTS
 from projects.student_system.data import cases
 from projects.student_system.helpers import uid
 
@@ -67,7 +68,10 @@ def test_logout_invalidates_token(new_client):
 def test_login_response_fields(new_client):
     """登录响应含 token/username/role 且角色正确。"""
     client = new_client()
-    result = client.post('/api/auth/login', json_body={'username': 'admin', 'password': '123456'})
+    username, password = ACCOUNTS['admin']
+    token = client.login(username, password)
+    assert token, '管理员未返回 token'
+    result = client.last_login
     assert_ok(result, '管理员登录')
     for field in ('token', 'username', 'realName', 'role'):
         assert field in result.data, '登录响应缺字段 %s：%s' % (field, result.data)

@@ -55,10 +55,18 @@ def test_teacher_scope_create_delete(api, token, cleaner):
     rows = current.data if isinstance(current.data, list) else (current.data or {}).get('records', [])
     occupied = {(r.get('teacherId'), r.get('classId'), r.get('courseId'), r.get('semester'))
                 for r in rows}
+    # 班级/课程 ID 以系统实际数据为准（H2 与真实 MySQL 不一致）
+    classes = api.get('/api/classes?pageNum=1&pageSize=100', token=token)
+    assert_ok(classes, '查询班级')
+    class_ids = [r['id'] for r in (classes.data or {}).get('records', [])]
+    courses = api.get('/api/courses?pageNum=1&pageSize=100', token=token)
+    assert_ok(courses, '查询课程')
+    course_ids = [r['id'] for r in (courses.data or {}).get('records', [])]
+    assert class_ids and course_ids, '无班级或课程可测任课范围'
     chosen = None
     for teacher_row in teacher_rows:
-        for class_id in [1, 2, 3]:
-            for course_id in [1, 2, 3]:
+        for class_id in class_ids:
+            for course_id in course_ids:
                 key = (teacher_row['id'], class_id, course_id, '接口测试学期')
                 if key not in occupied:
                     chosen = key

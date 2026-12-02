@@ -66,7 +66,8 @@ def main(argv=None):
     print('  2. 复制 .env.example 为 .env，按 %s 前缀填环境变量'
           % (args.prefix or args.project.upper() + '_'))
     print('  3. 编辑 %s/data/api_cases.yaml 增减数据集' % target)
-    print('  4. 运行：python -m pytest -o testpaths=projects/%s/testcases' % args.project)
+    print('  4. 运行：python -m pytest（若 pytest.ini 的 testpaths 未指向本项目，'
+          '加 -o testpaths=projects/%s/testcases）' % args.project)
     return 0
 
 

@@ -5,7 +5,7 @@
 import pytest
 
 from framework.assertions import assert_ok
-from projects.student_system.config import BASE_URL
+from projects.student_system.config import ACCOUNTS, BASE_URL
 from projects.student_system.data import cases
 
 
@@ -25,11 +25,10 @@ def test_authenticated_request(api, token):
 
 
 @pytest.mark.smoke
-@pytest.mark.parametrize('username,password', [
-    ('admin', '123456'), ('teacher', '123456'), ('student', '123456'),
-])
-def test_all_roles_can_login(new_client, username, password):
-    """三角色均可用同一密码登录（H2 演示数据）。"""
+@pytest.mark.parametrize('role,account', sorted(ACCOUNTS.items()))
+def test_all_roles_can_login(new_client, role, account):
+    """三角色均可登录；账号来自配置，兼容 H2 与真实 MySQL 的不同用户名。"""
+    username, password = account
     client = new_client()
     token = client.login(username, password)
     assert token, '登录未返回 token：%s' % username

@@ -13,6 +13,7 @@ venv/
 build/
 dist/
 *.egg-info/
+api-automation-framework.zip
 
 # 报告产物（每次运行生成，不入库；预览图保留）
 reports/*.html

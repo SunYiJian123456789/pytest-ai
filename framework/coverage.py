@@ -23,8 +23,13 @@ import yaml
 
 from framework.state import state
 
-# 归一化占位符：纯数字段 → {id}，最后一段带扩展名的文件名 → {file}
+# 归一化占位符：纯数字段 → {id}，32 位十六进制 UUID → {fileKey}，
+# 最后一段带扩展名的文件名 → {file}；部分 Swagger 用命名占位符（如
+# /api/homeworks/submissions/{submissionId}/grade），需按上下文保留原名。
 _ID_SEGMENT = re.compile(r'^\d+$')
+_UUID_SEGMENT = re.compile(r'^[0-9a-fA-F]{32}$')
+# 前一段 → 数字段的命名占位符；只保留文档常用命名，避免把普通 {id} 全改掉。
+_NAMED_ID_AFTER = {'submissions': '{submissionId}'}
 
 # 兼容别名：真实状态在 SessionState（HITS 原地清空，别名始终有效）。
 # INVENTORY 是标量路径，读写统一走 state.coverage_inventory。
@@ -71,8 +76,11 @@ def normalize_path(url_or_path: str) -> str:
     normalized = []
     for index, segment in enumerate(segments):
         last = index == len(segments) - 1
+        previous = segments[index - 1] if index else ''
         if _ID_SEGMENT.match(segment):
-            normalized.append('{id}')
+            normalized.append(_NAMED_ID_AFTER.get(previous, '{id}'))
+        elif _UUID_SEGMENT.match(segment):
+            normalized.append('{fileKey}')
         elif last and '.' in segment:
             normalized.append('{file}')
         else:

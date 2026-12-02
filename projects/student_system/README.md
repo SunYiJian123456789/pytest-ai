@@ -14,20 +14,20 @@
 | 权限失败 | **HTTP 200 + body.code=403**（未登录为 HTTP 401），断言看 body.code |
 | 测试账号 | admin / teacher / student，密码均 `123456`（H2 演示数据内置） |
 | refresh token | HttpOnly Cookie `sms_refresh`，本项目不测无感刷新（用独立客户端规避串号） |
-| 接口数 | 文档/Postman 130 个 + 实测补充 9 个列表接口 = 139 条清单 |
+| 接口数 | `swagger-api-docs.json`：130 paths / 170 operations（覆盖率基准） |
 
 ## 配置来源
 
 - `config.py`：`SMS_` 前缀、鉴权 `AuthSpec`、三角色账号映射、`HEALTH_PATH=/actuator/health`；
 - 根 `.env` / `.env.example`：`SMS_API_BASE_URL` 等，账号密码不写进代码；
-- `data/api_inventory.yaml`：148 条接口清单（覆盖率的唯一基准，含两轮实测补登记的接口）；
+- `data/api_inventory.yaml`：按 Swagger 全量重建的 **170 条接口清单**（覆盖率的唯一基准）；
 - `data/api_cases.yaml`：数据驱动集（分页边界、非法 ID、权限矩阵、登录负向、必填校验）；
 - `data/contracts.yaml`：6 条 GET 接口 JSON Schema，CI 有破坏性变更门禁；
 - `data/scenarios.yaml`：线性正向场景（登录后首页数据链路）；
 - `data/openapi.json`：从 Postman 集合整理的 OpenAPI 文档；
 - 文档包原件在 `D:/student/output/学生管理系统文档包.zip`（接口文档、配置指南、Postman 集合）。
 
-## 用例结构（118 passed + 1 skipped，全绿）
+## 用例结构（git 恢复的 17 个文件；Swagger 新增 25 条接口的设计见 `docs/学生管理系统测试用例设计.md`）
 
 | 文件 | 覆盖 |
 | --- | --- |
@@ -67,9 +67,10 @@ python -m pytest -o testpaths=projects/student_system/testcases -n 4
 
 ## 已知边界
 
-- **覆盖现状**：148 条清单中有效覆盖 141 条（95.3%）、触达 147 条（99.3%）；
-  剩 1 条站内通知单条已读依赖通知数据（催交后仍无通知时跳过），6 条仅错误态触达
-  （负向用例专属 + demo 文件不存在），覆盖率表会列出明细。
+- **覆盖现状（8081 真实库实例，配置 `SMS_CAPTCHA_OCR=1` 自动识别验证码）**：
+  118 passed + 1 skipped；清单 170 条，触达 144/170（84.7%）、有效 140/170（82.3%）。
+  未触达 26 条即本轮 Swagger 新发现接口，详见 `docs/学生管理系统测试用例设计.md` §5；
+  清单外请求 3 条来自旧 demo 路径与批改占位符差异，待对齐后归零。
 - **403 封装**：全局异常处理器把 403 包成 HTTP 200 + body.code=403，
   权限断言必须用 `expect_code`，不能用 `expect_http`。
 - **注册不返回 token**：`POST /api/auth/register` 返回 `data=null`，需再登录拿 token。

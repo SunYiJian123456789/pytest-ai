@@ -58,7 +58,11 @@ def test_unused_student_accounts(api, token):
 @pytest.mark.users
 def test_cannot_delete_initial_admin(api, token):
     """初始管理员不可删除——业务码 400。"""
-    result = api.delete('/api/users/1', token=token)
+    users = api.get('/api/users?pageNum=1&pageSize=100', token=token)
+    assert_ok(users, '查询用户列表')
+    admins = [r for r in (users.data or {}).get('records', []) if r.get('role') == 'ADMIN']
+    assert admins, '无管理员账号可测删除保护'
+    result = api.delete('/api/users/%s' % admins[0]['id'], token=token)
     assert_code(result, 400, '初始管理员不可删除')
 
 

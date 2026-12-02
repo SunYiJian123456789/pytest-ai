@@ -992,3 +992,29 @@ python -m framework.contract check \
 `契约 health.response.data: 删除字段 database` 并返回 1。
 
 脚手架模板已同步 `data/contracts.yaml.tpl`，新项目生成后即带契约样例。
+
+## 26. 性能压测层与 Cookie 守护真空修复（2026-11-30）
+
+学生管理系统接入收尾时补齐了最后 4 项，三项落在框架内核：
+
+1. **`framework/performance.py`（新）**：轻量并发压测，不引入依赖。`run_load(factory, ...)`
+   要求传入客户端工厂，每个并发槽位独立 `ApiClient`（`requests.Session` 非线程安全）；
+   输出成功率 / P50 / P95 / P99 / 吞吐，`assert_load` 的毫秒阈值走 `API_SLA_SCALE`
+   放宽。业务项目用 `performance` mark + `API_PERF_ENABLED=1` 显式启用，默认不进回归。
+2. **Cookie 身份守护修复**：`login()` 成功后没有同步 `_last_token`，导致「登录 A 后
+   首次显式换 B token」绕过守护。已补上同步，并加用例锁定。实测跨身份串号是真实
+   风险：admin 的 refresh Cookie + teacher 的 access token 调 `/api/auth/refresh`，
+   服务端按 Cookie 返回 **admin** token；`cookie_guard=strict` 现在能拦截。
+3. **覆盖率归一化增强**：32 位十六进制段（文件 fileKey）→ `{fileKey}`。
+   Postman 集合里的 `/api/files/demo` 是假路径，源码实际是 `@PathVariable fileKey`，
+   清单改为路径变量后旧用例改打随机 fileKey，清单外请求归零。
+
+学生系统最终状态：149 条清单（触达 / 有效均 100%），141 条收集
+（138 passed + 3 skipped 性能），串行与 `-n 4` 均全绿；内核 320 单测通过。
+
+```bash
+# 性能压测（显式开启，默认跳过）
+API_PERF_ENABLED=1 python -m pytest -o testpaths=projects/student_system/testcases -m performance
+```
+
+详细过程与实测结论见 `docs/学生管理系统接入说明.md` §7~§8。

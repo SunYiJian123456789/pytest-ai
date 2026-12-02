@@ -20,6 +20,12 @@ class TestNormalizePath:
         ('http://h/api/admin/products/1509/status', '/api/admin/products/{id}/status'),
         ('http://h/api/admin/approvals/1509/approve', '/api/admin/approvals/{id}/approve'),
         ('http://h/images/upload-abc123.png', '/images/{file}'),
+        ('/api/files/d31f4a4cf54f4845906188e5675c923e', '/api/files/{fileKey}'),
+        ('/api/files/inline/d31f4a4cf54f4845906188e5675c923e', '/api/files/inline/{fileKey}'),
+        ('http://h/api/homeworks/submissions/17/grade',
+         '/api/homeworks/submissions/{submissionId}/grade'),
+        ('/api/homeworks/submissions/17', '/api/homeworks/submissions/{submissionId}'),
+        ('/api/cart/12/submissions/17/grade', '/api/cart/{id}/submissions/{submissionId}/grade'),
         ('http://h/api/products/7?page=2', '/api/products/{id}'),
         ('/api/admin/approvals/pending-count', '/api/admin/approvals/pending-count'),
         ('/api/admin/products/batch-status', '/api/admin/products/batch-status'),
@@ -107,6 +113,14 @@ class TestBuildReport:
         report = coverage.build_report(INVENTORY)
         row = [r for r in report['rows'] if r['path'] == '/api/cart/{id}'][0]
         assert row['covered'] and row['count'] == 1
+
+    def test_named_placeholder_matches_swagger_inventory(self):
+        named = [{'method': 'PUT', 'path': '/api/homeworks/submissions/{submissionId}/grade',
+                  'name': '批改', 'group': '作业', 'covered_by': []}]
+        coverage.record('PUT', 'http://h/api/homeworks/submissions/17/grade', 200)
+        report = coverage.build_report(named)
+        assert report['covered'] == 1
+        assert report['unexpected'] == []
 
     def test_reports_unexpected_requests(self):
         coverage.record('GET', 'http://h/api/__not_exists__', 404)

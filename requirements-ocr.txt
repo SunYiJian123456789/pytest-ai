@@ -1,0 +1,4 @@
+# 可选依赖：图形验证码 OCR
+# 仅当被测实例开了验证码且项目配置 <PREFIX>CAPTCHA_OCR=1 时安装；
+# 不并入 requirements.txt，避免把 onnxruntime 等大依赖带进纯接口回归。
+ddddocr==1.6.1

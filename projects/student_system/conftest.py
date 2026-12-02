@@ -12,6 +12,7 @@
 
 标有「按需」的部分按被测系统实际情况补充即可，不补也能 collect / 跑示例用例。
 """
+import os
 from pathlib import Path
 
 import pytest
@@ -29,6 +30,33 @@ from projects.student_system.config import (
     SUCCESS_CODE, TIMEOUT,
 )
 from projects.student_system.helpers import uid
+
+# 8081 默认实例开启图形验证码；设置 SMS_CAPTCHA_OCR=1 时用本地 OCR 自动填
+# captchaId/captchaCode。仅测试环境使用，登录仍走框架 ApiClient.login。
+if os.getenv('SMS_CAPTCHA_OCR', '').lower() in ('1', 'true', 'yes'):
+    import base64
+
+    import requests
+
+    _CAPTCHA_OCR = __import__('ddddocr').DdddOcr(show_ad=False)
+    _ORIGINAL_LOGIN = ApiClient.login
+
+    def _login_with_captcha(self, username, password, **extra):
+        last_error = None
+        for _ in range(3):
+            payload = requests.get(BASE_URL + '/api/auth/captcha',
+                                   timeout=TIMEOUT).json()['data']
+            image = base64.b64decode(payload['image'].split(',', 1)[1])
+            # 每次重试必须同时换 id 与 code，否则旧 id + 新 code 必失败
+            extra['captchaId'] = payload['captchaId']
+            extra['captchaCode'] = _CAPTCHA_OCR.classification(image)
+            try:
+                return _ORIGINAL_LOGIN(self, username, password, **extra)
+            except AssertionError as exc:
+                last_error = exc
+        raise last_error
+
+    ApiClient.login = _login_with_captcha
 
 
 def pytest_configure(config):

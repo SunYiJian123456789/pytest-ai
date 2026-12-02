@@ -429,6 +429,9 @@ class ApiClient:
                 'cookie' if self.session.cookies else 'none'
             )
         self.default_token = token
+        # 登录后的会话已以此身份运行：同步身份追踪，否则「登录 A 后首次显式
+        # 换 B token」会因 _last_token 仍为 None 而绕过守护。
+        self._last_token = token
         return token
 
     def get(self, path, **kw):
