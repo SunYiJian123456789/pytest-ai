@@ -8,7 +8,8 @@
 2. 必填配置：CFG.require() 只登记，缺失项由体检一次性汇总（--collect-only 不受影响）；
 3. 缺陷台账：known_defects.yaml + 收集清单双向校验，CI 可加 --check 门禁；
 4. 清理：注册式 cleaner + 兜底 sweep（内核二次校验前缀，仅主进程执行）；
-5. 多身份隔离：new_client 给每个身份独立 cookie jar，避免 Cookie 优先的后端串号。
+5. 多身份隔离：new_client 给每个身份独立 cookie jar，避免 Cookie 优先的后端串号；
+6. 验证码登录（可选）：<前缀>CAPTCHA_OCR=1 时由 framework.captcha 自动识别填充。
 
 标有「按需」的部分按被测系统实际情况补充即可，不补也能 collect / 跑示例用例。
 """
@@ -17,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from framework import coverage, defects, hooks
+from framework.captcha import install_captcha_login
 from framework.cleanup import CleanupRegistry
 from framework.client import ApiClient, Envelope
 from framework.config import missing_required
@@ -24,11 +26,20 @@ from framework.extract import CaseContext
 from framework.preflight import Check, Preflight, Skipped
 from framework.state import state
 from projects.{{PROJECT}}.config import (
-    AUTH, AUTH_PASSWORD, AUTH_USERNAME, BASE_URL, DATA_SOURCE,
-    HEALTH_PATH, MODULE_LABELS, PREFLIGHT_TIMEOUT, PROJECT_LABEL, REPORT_NOTES,
-    SUCCESS_CODE, TIMEOUT,
+    AUTH, AUTH_PASSWORD, AUTH_USERNAME, BASE_URL, CAPTCHA_ENABLED, CAPTCHA_PATH,
+    DATA_SOURCE, HEALTH_PATH, MODULE_LABELS, PREFLIGHT_TIMEOUT, PROJECT_LABEL,
+    REPORT_NOTES, SUCCESS_CODE, TIMEOUT,
 )
 from projects.{{PROJECT}}.helpers import uid
+
+# 图形验证码（可选）：开关默认关闭，关闭时零副作用、不 import ddddocr。
+# 被测实例开了验证码时设 <前缀>CAPTCHA_OCR=1，并装 requirements-ocr.txt。
+install_captcha_login(
+    enabled_flag=CAPTCHA_ENABLED,
+    base_url=BASE_URL,
+    timeout=TIMEOUT,
+    captcha_path=CAPTCHA_PATH,
+)
 
 
 def pytest_configure(config):

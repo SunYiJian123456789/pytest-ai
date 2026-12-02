@@ -7,10 +7,10 @@
 取验证码、OCR 识别并填充，失败时连同 id 一起换新重试。
 
 用法（项目 conftest.py 顶部，import 之后）：
-    from framework.captcha import install_captcha_login
+    from framework.captcha import enabled, install_captcha_login
 
     install_captcha_login(
-        enabled=CFG.get('CAPTCHA_OCR', '') in ('1', 'true', 'yes'),
+        enabled_flag=enabled(CFG.get('CAPTCHA_OCR')),
         base_url=BASE_URL, timeout=TIMEOUT,
         captcha_path=CFG.get('CAPTCHA_PATH', '/api/auth/captcha'),
     )
